@@ -33,9 +33,6 @@ instance : Inhabited Int63 := ⟨⟨0⟩⟩
 /-- Sign bit, equal to `2^62`. -/
 @[noinline] def signBit : Nat := 4611686018427387904
 
-/-- Base used by the allocation-free multiplication implementation. -/
-private def limbBase : Nat := 2147483648
-
 /-- Expose the unsigned 63-bit two's-complement representation. -/
 @[inline] def toRaw (a : Int63) : Nat := a.val
 
@@ -87,22 +84,14 @@ def ofInt (a : Int) : Int63 :=
   | .ofNat n => ofNat n
   | .negSucc n => Int63.neg (ofNat (n + 1))
 
-/-- Multiply modulo `2^63` using 31-bit limbs.
+/-- Multiply modulo `2^63` with one native 64-bit multiplication.
 
-Every individual `Nat` multiplication and addition stays within the immediate
-range, avoiding accidental promotion to a big natural number.
+Conversion from an immediate `Nat` to `UInt64` merely unboxes it, and the
+63-bit mask guarantees that converting the result back produces another
+immediate `Nat` without allocation.
 -/
 @[inline] protected def mul (a b : Int63) : Int63 :=
-  let a0 := a.val % limbBase
-  let a1 := a.val / limbBase
-  let b0 := b.val % limbBase
-  let b1 := b.val / limbBase
-  let cross0 := (a0 * b1) % (limbBase * 2)
-  let cross1 := (a1 * b0) % (limbBase * 2)
-  let cross := cross0 + cross1
-  let high := (cross % (limbBase * 2)) * limbBase
-  let highHigh := (a1 % 2) * (b1 % 2) * signBit
-  Int63.add (Int63.add ⟨a0 * b0⟩ ⟨high⟩) ⟨highHigh⟩
+  ⟨((a.val.toUInt64 * b.val.toUInt64) &&& (9223372036854775807 : UInt64)).toNat⟩
 
 /-- Truncating division, rounding toward zero. Division by zero returns zero.
 This matches `Int.tdiv` and the usual machine-integer convention. -/
