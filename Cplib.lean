@@ -2,6 +2,7 @@
 import Cplib.Util.List
 import Cplib.Util.Number
 import Cplib.IO
+import Cplib.Number
 
 -- Typical techniques
 import Cplib.Typical

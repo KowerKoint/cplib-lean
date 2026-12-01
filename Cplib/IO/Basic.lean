@@ -1,3 +1,5 @@
+import Cplib.Number.Int63.Basic
+
 /-!
 # IO.Basic
 
@@ -35,15 +37,18 @@ def readString : IO String := do
 
 def readNat : IO Nat := readString |>.map String.toNat!
 def readInt : IO Int := readString |>.map String.toInt!
+def readInt63 : IO Int63 := readString |>.map Int63.ofString!
 
 /-- Read one line and split it on spaces. -/
 def readStringList : IO (List String) := readString |>.map (fun s => s.splitOn)
 def readNatList : IO (List Nat) := readStringList |>.map (List.map String.toNat!)
 def readIntList : IO (List Int) := readStringList |>.map (List.map String.toInt!)
+def readInt63List : IO (List Int63) := readStringList |>.map (List.map Int63.ofString!)
 
 def readStringArray : IO (Array String) := readStringList |>.map List.toArray
 def readNatArray : IO (Array Nat) := readNatList |>.map List.toArray
 def readIntArray : IO (Array Int) := readIntList |>.map List.toArray
+def readInt63Array : IO (Array Int63) := readInt63List |>.map List.toArray
 
 private def expect2 (name : String) (xs : List α) : IO (α × α) :=
   match xs with
@@ -88,6 +93,16 @@ def readInts3 : IO (Int × Int × Int) := readIntList >>= expect3 "readInts3"
 /-- Read exactly 4 space-separated integers from one line. -/
 def readInts4 : IO (Int × Int × Int × Int) := readIntList >>= expect4 "readInts4"
 
+/-- Read exactly 2 space-separated signed 63-bit integers from one line. -/
+def readInt63s2 : IO (Int63 × Int63) := readInt63List >>= expect2 "readInt63s2"
+
+/-- Read exactly 3 space-separated signed 63-bit integers from one line. -/
+def readInt63s3 : IO (Int63 × Int63 × Int63) := readInt63List >>= expect3 "readInt63s3"
+
+/-- Read exactly 4 space-separated signed 63-bit integers from one line. -/
+def readInt63s4 : IO (Int63 × Int63 × Int63 × Int63) :=
+  readInt63List >>= expect4 "readInt63s4"
+
 def readStringRowList (n : Nat) : IO (List String) :=
   List.range n |>.mapM (fun _ => readString)
 
@@ -96,6 +111,9 @@ def readNatRowList (n : Nat) : IO (List Nat) :=
 
 def readIntRowList (n : Nat) : IO (List Int) :=
   List.range n |>.mapM (fun _ => readInt)
+
+def readInt63RowList (n : Nat) : IO (List Int63) :=
+  List.range n |>.mapM (fun _ => readInt63)
 
 def readStringRowArray (n : Nat) : IO (Array String) :=
   Array.range n |>.mapM (fun _ => readString)
@@ -106,6 +124,9 @@ def readNatRowArray (n : Nat) : IO (Array Nat) :=
 def readIntRowArray (n : Nat) : IO (Array Int) :=
   Array.range n |>.mapM (fun _ => readInt)
 
+def readInt63RowArray (n : Nat) : IO (Array Int63) :=
+  Array.range n |>.mapM (fun _ => readInt63)
+
 def readStringListList (n : Nat) : IO (List (List String)) :=
   List.range n |>.mapM (fun _ => readStringList)
 
@@ -115,6 +136,9 @@ def readNatListList (n : Nat) : IO (List (List Nat)) :=
 def readIntListList (n : Nat) : IO (List (List Int)) :=
   List.range n |>.mapM (fun _ => readIntList)
 
+def readInt63ListList (n : Nat) : IO (List (List Int63)) :=
+  List.range n |>.mapM (fun _ => readInt63List)
+
 def readStringMatrix (n : Nat) : IO (Array (Array String)) :=
   Array.range n |>.mapM (fun _ => readStringArray)
 
@@ -123,6 +147,9 @@ def readNatMatrix (n : Nat) : IO (Array (Array Nat)) :=
 
 def readIntMatrix (n : Nat) : IO (Array (Array Int)) :=
   Array.range n |>.mapM (fun _ => readIntArray)
+
+def readInt63Matrix (n : Nat) : IO (Array (Array Int63)) :=
+  Array.range n |>.mapM (fun _ => readInt63Array)
 
 /-- Read `m` edges over `n` vertices, one per line, and return the adjacency
 list. Edges are undirected unless `directed` is `true`. `offset` is subtracted
